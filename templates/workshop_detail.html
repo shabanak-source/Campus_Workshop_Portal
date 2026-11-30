@@ -1,0 +1,49 @@
+
+{% extends 'base.html' %}
+{% block title %}{{ workshop.title }} | CampusConnect{% endblock %}
+
+{% block content %}
+<section class="section-padding">
+    <div class="container">
+        <div class="form-card">
+
+            <span class="eyebrow">WORKSHOP DETAILS</span>
+            <h1 class="hero-title" style="font-size:38px;">
+                {{ workshop.title }}
+            </h1>
+
+            <div class="mt-4 workshop-info">
+                <p>🎤 <strong>Speaker:</strong> {{ workshop.speaker_name }}</p>
+                <p>📅 <strong>Starts:</strong> {{ workshop.start_datetime|date:"d M Y, h:i A" }}</p>
+                <p>⏰ <strong>Ends:</strong> {{ workshop.end_datetime|date:"d M Y, h:i A" }}</p>
+                <p>📍 <strong>Venue:</strong> {{ workshop.venue }}</p>
+                <p>👥 <strong>Seat capacity:</strong> {{ workshop.seat_limit }}</p>
+            </div>
+
+            <h4 class="mt-4">About this workshop</h4>
+            <p>{{ workshop.description|linebreaks }}</p>
+
+            <div class="d-flex flex-wrap gap-2 mt-4">
+                <a href="{% url 'workshop_list' %}" class="btn btn-outline-soft">
+                    ← Back to Workshops
+                </a>
+
+                {% if user.is_authenticated %}
+                    {% if user.is_superuser %}
+                        <a href="{% url 'workshop_update' workshop.pk %}"
+                           class="btn btn-primary-soft">Edit Workshop</a>
+
+                        <form method="POST"
+                              action="{% url 'workshop_delete' workshop.pk %}"
+                              onsubmit="return confirm('Delete this workshop?');">
+                            {% csrf_token %}
+                            <button class="btn btn-outline-danger">Delete</button>
+                        </form>
+                    {% endif %}
+                {% endif %}
+            </div>
+
+        </div>
+    </div>
+</section>
+{% endblock %}

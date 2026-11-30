@@ -1,0 +1,184 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Home | CampusConnect{% endblock %}
+
+{% block content %}
+
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center gy-5">
+
+            <div class="col-lg-7">
+                <span class="eyebrow">✦ LEARN • EXPLORE • INNOVATE</span>
+
+                <h1 class="hero-title">
+                    Where ideas meet
+                    <span>opportunity.</span>
+                </h1>
+
+                <p class="hero-description">
+                    Discover technical workshops, research colloquia
+                    and inspiring seminars organised by our
+                    Postgraduate Computer Science Department.
+                </p>
+
+                <div class="d-flex flex-wrap gap-3 mt-4">
+                    <a href="{% url 'workshop_list' %}" class="btn btn-primary-soft btn-lg">
+                        Explore Workshops →
+                    </a>
+
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'proposal_create' %}" class="btn btn-outline-soft btn-lg">
+                            Submit a Proposal
+                        </a>
+                    {% else %}
+                        <a href="{% url 'signup' %}" class="btn btn-outline-soft btn-lg">
+                            Join Our Community
+                        </a>
+                    {% endif %}
+                </div>
+
+                <div class="hero-note mt-4">
+                    <span>✧</span>
+                    A space for curiosity, creativity and collaboration.
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="hero-art">
+                    <div class="art-circle circle-one"></div>
+                    <div class="art-circle circle-two"></div>
+
+                    <div class="art-card">
+                        <span class="art-icon">✦</span>
+                        <p class="art-label">YOUR NEXT LEARNING EXPERIENCE</p>
+                        <h3>Discover something new.</h3>
+                        <span class="art-bottom">Ideas begin here ♡</span>
+                    </div>
+
+                    <span class="floating-star star-one">✧</span>
+                    <span class="floating-star star-two">✦</span>
+                    <span class="floating-star star-three">✧</span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+
+<section class="stats-section">
+    <div class="container">
+        <div class="row text-center g-3">
+
+            <div class="col-4">
+                <h3>Learn</h3>
+                <p>New Skills</p>
+            </div>
+
+            <div class="col-4">
+                <h3>Connect</h3>
+                <p>With Experts</p>
+            </div>
+
+            <div class="col-4">
+                <h3>Grow</h3>
+                <p>Your Ideas</p>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+
+<section class="section-padding">
+    <div class="container">
+
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">EXPLORE & DISCOVER</span>
+                <h2>Upcoming Workshops</h2>
+                <p>Find your next opportunity to learn and grow.</p>
+            </div>
+
+            <a href="{% url 'workshop_list' %}" class="text-link">
+                View All Workshops →
+            </a>
+        </div>
+
+        <div class="row g-4">
+
+            {% for workshop in workshops %}
+            <div class="col-md-6 col-lg-4">
+
+                <div class="workshop-card h-100">
+
+                    <div class="card-top-decoration">
+                        <span>✦ WORKSHOP</span>
+                        <span class="status-badge upcoming">
+                            {{ workshop.status }}
+                        </span>
+                    </div>
+
+                    <div class="workshop-card-body">
+                        <h4>{{ workshop.title }}</h4>
+
+                        <p class="speaker-text">
+                            Presented by {{ workshop.speaker_name }}
+                        </p>
+
+                        <div class="workshop-info">
+                            <p>📅 {{ workshop.start_datetime|date:"d M Y, h:i A" }}</p>
+                            <p>📍 {{ workshop.venue }}</p>
+                            <p>👥 {{ workshop.seat_limit }} seats</p>
+                        </div>
+
+                        <a href="{% url 'workshop_detail' workshop.pk %}"
+                           class="card-link">
+                            View Details →
+                        </a>
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% empty %}
+            <div class="col-12">
+                <div class="empty-state">
+                    <span>✧</span>
+                    <h4>New opportunities are on their way!</h4>
+                    <p>Upcoming workshops will appear here once published.</p>
+                </div>
+            </div>
+            {% endfor %}
+
+        </div>
+    </div>
+</section>
+
+
+<section class="proposal-banner">
+    <div class="container">
+        <div class="proposal-banner-inner">
+            <div>
+                <span class="eyebrow">HAVE AN IDEA?</span>
+                <h2>Share your knowledge with the community.</h2>
+                <p>Submit your workshop proposal and inspire fellow learners.</p>
+            </div>
+
+            {% if user.is_authenticated %}
+                <a href="{% url 'proposal_create' %}" class="btn btn-light btn-lg">
+                    Submit Proposal →
+                </a>
+            {% else %}
+                <a href="{% url 'signup' %}" class="btn btn-light btn-lg">
+                    Get Started →
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+{% endblock %}

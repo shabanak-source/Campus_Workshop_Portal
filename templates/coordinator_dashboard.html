@@ -1,0 +1,104 @@
+
+{% extends 'base.html' %}
+{% block title %}Coordinator Dashboard | CampusConnect{% endblock %}
+
+{% block content %}
+<section class="section-padding">
+    <div class="container">
+
+        <span class="eyebrow">MANAGEMENT WORKSPACE</span>
+        <h1 class="hero-title" style="font-size:42px;">Coordinator Dashboard</h1>
+        <p class="text-muted">Welcome, {{ user.username }}. Manage departmental workshops.</p>
+
+        <div class="row g-3 my-4">
+            <div class="col-md-4">
+                <div class="dashboard-card">
+                    <h3>{{ workshops.count }}</h3>
+                    <p class="text-muted mb-0">Total Workshops</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="dashboard-card">
+                    <h3>{{ proposals.count }}</h3>
+                    <p class="text-muted mb-0">Pending Proposals</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 mb-4">
+            <a href="{% url 'workshop_create' %}" class="btn btn-primary-soft">
+                + Add Workshop
+            </a>
+            <a href="{% url 'proposal_list' %}" class="btn btn-outline-soft">
+                Review Proposals
+            </a>
+        </div>
+
+        <div class="dashboard-card">
+            <h3>Manage Workshops</h3>
+
+            <div class="table-responsive mt-3">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Workshop</th>
+                            <th>Speaker</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for workshop in workshops %}
+                        <tr>
+                            <td>{{ workshop.title }}</td>
+                            <td>{{ workshop.speaker_name }}</td>
+                            <td>{{ workshop.start_datetime|date:"d M Y" }}</td>
+                            <td>{{ workshop.status }}</td>
+                            <td>
+                                <a href="{% url 'workshop_detail' workshop.pk %}">View</a>
+                                |
+                                <a href="{% url 'workshop_update' workshop.pk %}">Edit</a>
+                                |
+                                <form method="POST"
+                                      action="{% url 'workshop_delete' workshop.pk %}"
+                                      class="d-inline"
+                                      onsubmit="return confirm('Delete this workshop?')">
+                                    {% csrf_token %}
+                                    <button class="btn btn-link text-danger p-0">
+                                        Delete
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="5">No workshops created yet.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="dashboard-card mt-4">
+            <h3>Pending Proposals</h3>
+            <p class="text-muted">Review participant-submitted ideas.</p>
+
+            {% for proposal in proposals %}
+                <div class="border-bottom py-3">
+                    <h5>{{ proposal.title }}</h5>
+                    <p class="text-muted mb-2">
+                        {{ proposal.speaker_name }} · Submitted by
+                        {{ proposal.submitted_by.username }}
+                    </p>
+                    <a href="{% url 'proposal_list' %}" class="text-link">
+                        Review proposal →
+                    </a>
+                </div>
+            {% empty %}
+                <p>No pending proposals.</p>
+            {% endfor %}
+        </div>
+
+    </div>
+</section>
+{% endblock %}

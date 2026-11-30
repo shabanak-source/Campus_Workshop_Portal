@@ -1,0 +1,65 @@
+
+{% extends 'base.html' %}
+{% block title %}Review Proposals | CampusConnect{% endblock %}
+
+{% block content %}
+<section class="section-padding">
+    <div class="container">
+
+        <span class="eyebrow">COORDINATOR WORKSPACE</span>
+        <h1 class="hero-title" style="font-size:42px;">Workshop Proposals</h1>
+        <p class="text-muted">Review ideas submitted by participants.</p>
+
+        <div class="row g-4 mt-3">
+            {% for proposal in proposals %}
+            <div class="col-md-6">
+                <div class="dashboard-card h-100">
+
+                    <div class="d-flex justify-content-between gap-2">
+                        <h4>{{ proposal.title }}</h4>
+                        <span class="status-badge pending">{{ proposal.status }}</span>
+                    </div>
+
+                    <p class="text-muted">Speaker: {{ proposal.speaker_name }}</p>
+                    <p>📅 {{ proposal.start_datetime|date:"d M Y, h:i A" }}</p>
+                    <p>📍 {{ proposal.venue }}</p>
+                    <p>👤 Submitted by: {{ proposal.submitted_by.username }}</p>
+                    <p>{{ proposal.description }}</p>
+
+                    {% if proposal.status == "Pending" %}
+                    <div class="d-flex gap-2 mt-3">
+
+                        <form method="POST"
+                              action="{% url 'proposal_approve' proposal.pk %}">
+                            {% csrf_token %}
+                            <button class="btn btn-primary-soft">
+                                Approve
+                            </button>
+                        </form>
+
+                        <form method="POST"
+                              action="{% url 'proposal_reject' proposal.pk %}"
+                              onsubmit="return confirm('Reject this proposal?')">
+                            {% csrf_token %}
+                            <button class="btn btn-outline-danger">
+                                Reject
+                            </button>
+                        </form>
+
+                    </div>
+                    {% endif %}
+
+                </div>
+            </div>
+            {% empty %}
+                <div class="col-12">
+                    <div class="empty-state">
+                        <h4>No proposals submitted</h4>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+    </div>
+</section>
+{% endblock %}

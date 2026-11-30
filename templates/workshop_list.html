@@ -1,0 +1,117 @@
+
+{% extends 'base.html' %}
+{% block title %}Workshops | CampusConnect{% endblock %}
+
+{% block content %}
+<section class="section-padding">
+    <div class="container">
+
+        <span class="eyebrow">EXPLORE & LEARN</span>
+        <h1 class="hero-title mb-3" style="font-size:45px;">
+            Discover Workshops
+        </h1>
+        <p class="text-muted mb-4">
+            Explore upcoming technical workshops and research sessions.
+        </p>
+
+        <form method="GET" class="row g-2 mb-5">
+            <div class="col-md-9">
+                <input type="search" name="q" value="{{ query }}"
+                       class="form-control"
+                       placeholder="Search workshops by title...">
+            </div>
+            <div class="col-md-3">
+                <button class="btn btn-primary-soft w-100">Search</button>
+            </div>
+        </form>
+
+        <div class="row g-4">
+            {% for workshop in workshops %}
+            <div class="col-md-6 col-lg-4">
+                <div class="workshop-card h-100">
+                    <div class="card-top-decoration">
+                        <span>✦ WORKSHOP</span>
+                        <span class="status-badge
+                            {% if workshop.status == 'Completed' %}completed
+                            {% elif workshop.status == 'Ongoing' %}pending
+                            {% endif %}">
+                            {{ workshop.status }}
+                        </span>
+                    </div>
+
+                    <div class="workshop-card-body">
+                        <h4>{{ workshop.title }}</h4>
+                        <p class="speaker-text">
+                            Speaker: {{ workshop.speaker_name }}
+                        </p>
+
+                        <div class="workshop-info">
+                            <p>📅 {{ workshop.start_datetime|date:"d M Y, h:i A" }}</p>
+                            <p>📍 {{ workshop.venue }}</p>
+                            <p>👥 {{ workshop.seat_limit }} seats</p>
+                        </div>
+
+                        <a href="{% url 'workshop_detail' workshop.pk %}"
+                           class="card-link">Explore Details →</a>
+
+                        {% if user.is_superuser or user.groups.all %}
+                            {% if user.is_superuser %}
+                                <a href="{% url 'workshop_update' workshop.pk %}"
+                                   class="btn btn-sm btn-outline-secondary mt-2">Edit</a>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+                <div class="col-12">
+                    <div class="empty-state">
+                        <h4>No workshops found</h4>
+                        <p>Try another search or check back later.</p>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        {% if page_obj.paginator.num_pages > 1 %}
+        <nav class="mt-5" aria-label="Workshop pages">
+            <ul class="pagination justify-content-center flex-wrap">
+
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link"
+                       href="?page={{ page_obj.previous_page_number }}&q={{ query|urlencode }}">
+                        Previous
+                    </a>
+                </li>
+                {% endif %}
+
+                {% for number in page_obj.paginator.page_range %}
+                <li class="page-item {% if page_obj.number == number %}active{% endif %}">
+                    <a class="page-link"
+                       href="?page={{ number }}&q={{ query|urlencode }}">
+                        {{ number }}
+                    </a>
+                </li>
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link"
+                       href="?page={{ page_obj.next_page_number }}&q={{ query|urlencode }}">
+                        Next
+                    </a>
+                </li>
+                {% endif %}
+
+            </ul>
+        </nav>
+        {% endif %}
+
+        <p class="text-center text-muted mt-3">
+            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+        </p>
+
+    </div>
+</section>
+{% endblock %}

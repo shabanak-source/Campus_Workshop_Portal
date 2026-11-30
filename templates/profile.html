@@ -1,0 +1,54 @@
+
+{% extends 'base.html' %}
+{% block title %}My Profile | CampusConnect{% endblock %}
+
+{% block content %}
+<section class="form-page">
+    <div class="form-card text-center">
+
+        <span class="eyebrow">YOUR ACCOUNT</span>
+        <h2>My Profile</h2>
+
+        {% if profile.profile_image %}
+            <img src="{{ profile.profile_image.url }}"
+                 alt="Profile photo" class="profile-avatar my-3">
+        {% else %}
+            <div class="profile-avatar mx-auto my-3 d-flex justify-content-center align-items-center">
+                <span>No photo</span>
+            </div>
+        {% endif %}
+
+        <h4>{{ user.username }}</h4>
+        <p class="text-muted">{{ user.email }}</p>
+
+        <hr>
+
+        <h5 class="text-start">Update Profile Photo</h5>
+
+        <form method="POST" enctype="multipart/form-data" class="text-start">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label class="form-label">Choose New Photo</label>
+                {{ form.profile_image }}
+                <div class="form-error">{{ form.profile_image.errors }}</div>
+                <small class="text-muted">JPG, PNG or WEBP. Maximum 2 MB.</small>
+            </div>
+
+            <button type="submit" class="btn btn-primary-soft w-100">
+                Update Photo →
+            </button>
+        </form>
+
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.querySelectorAll('input[type="file"]').forEach(function(input) {
+    input.classList.add('form-control');
+    input.setAttribute('data-image-check', 'true');
+});
+</script>
+{% endblock %}
